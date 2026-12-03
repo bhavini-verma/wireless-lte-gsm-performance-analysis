@@ -1,0 +1,36 @@
+% Hata: small vs medium vs large city, d = 10 km
+clc;
+clear;
+% Same as Case 1
+d = 10; % km
+hte = 200; % m
+hre = 3; % m
+freq = 150:200:1350; % MHz (7 readings)
+for i = 1:length(freq)
+    f = freq(i);
+    % -------- Medium City (Urban) --------
+    a_medium = (1.1*log10(f) - 0.7)*hre ...
+               - (1.56*log10(f) - 0.8);
+    PL_medium(i) = 69.55 + 26.16*log10(f) ...
+                   - 13.82*log10(hte) ...
+                   - a_medium ...
+                   + (44.9 - 6.55*log10(hte))*log10(d);
+    % -------- Small City (Suburban) --------
+    PL_small(i) = PL_medium(i) ...
+                  - 2*(log10(f/28))^2 ...
+                  - 5.4;
+    % -------- Large City --------
+    a_large = 3.2*(log10(11.75*hre))^2 - 4.97;
+    PL_large(i) = 69.55 + 26.16*log10(f) ...
+                  - 13.82*log10(hte) ...
+                  - a_large ...
+                  + (44.9 - 6.55*log10(hte))*log10(d);
+end
+plot(freq, PL_small, 'o-', ...
+     freq, PL_medium, 's-', ...
+     freq, PL_large, '^-')
+xlabel('Frequency (MHz)')
+ylabel('Path Loss (dB)')
+title('Hata Model Comparison (Same as Case 1 Specs)')
+legend('Small City','Medium City','Large City')
+grid on
